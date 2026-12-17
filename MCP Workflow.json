@@ -1,0 +1,34 @@
+{
+  "name": "MCP Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "b8b86828-a595-4331-9220-bc160fa6683a"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "caf9901b-3992-492c-8a84-3bf87b648760",
+      "name": "MCP Server Trigger",
+      "webhookId": "b8b86828-a595-4331-9220-bc160fa6683a"
+    }
+  ],
+  "pinData": {},
+  "connections": {},
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "fb7f51b7-7e72-4bbb-ba31-d8396e7099ad",
+  "meta": {
+    "instanceId": "bdbe99c8baad2bbd1f5a9d22efa4e11e083e33f81a1dab3aeba38a3727c66002"
+  },
+  "nodeGroups": [],
+  "id": "hbvf1NXWFKmw1sBm",
+  "tags": []
+}

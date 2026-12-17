@@ -1,0 +1,778 @@
+{
+  "name": "Web Scrapping Flow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Job's Required Form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Job Title"
+            },
+            {
+              "fieldLabel": "Location"
+            },
+            {
+              "fieldLabel": "Skills",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "Published Time",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "1 Day ago"
+                  },
+                  {
+                    "option": "7 Days ago"
+                  },
+                  {
+                    "option": "30 Days ago"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "352042a7-7bc0-4f39-b6cb-14d254020eb8",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "566a0139-6176-49dc-a0b2-dceac2e213a5"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "14WCXUCAW-FB91Te49WmsWkHEMZqvRgUTpZHCPtBU_5E",
+          "mode": "list",
+          "cachedResultName": "LinkedIn Job Scrapper",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14WCXUCAW-FB91Te49WmsWkHEMZqvRgUTpZHCPtBU_5E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14WCXUCAW-FB91Te49WmsWkHEMZqvRgUTpZHCPtBU_5E/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Job Title": "={{ $json['Job Title'] }}",
+            "Location": "={{ $json.Location }}",
+            "Skills": "={{ $json.Skills }}",
+            "Published Time": "={{ $json['Published Time'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Job Title",
+              "displayName": "Job Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Skills",
+              "displayName": "Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Published Time",
+              "displayName": "Published Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "23380fef-fa5a-4696-a86a-965a218771de",
+      "name": "Append row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        -208
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6EXrETHyoVcvlkII",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de6ca1c2-98cd-49fe-a670-5e8ecd82e5d9",
+              "name": "Job Title",
+              "value": "={{ $json['Job Title'] }}",
+              "type": "string"
+            },
+            {
+              "id": "4b6e4459-dffe-45bd-b99d-dcc95233db90",
+              "name": "Job Location",
+              "value": "={{ $json.Location }}",
+              "type": "string"
+            },
+            {
+              "id": "3e2691ab-ddae-4b53-a309-65a481b55d73",
+              "name": "Published time",
+              "value": "={{ $json['Published Time'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5eaaccfe-2313-4ed4-97ef-367a2813b622",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Extract input fields safely\nconst item = $input.first()?.json || {};\n\nconst jobTitle = item['Job Title'] ?? '';\nconst jobLocation = item['Job Location'] ?? '';\nconst publishedTime = item['Published time'] ?? '';\n\n// 2. Map human-readable time to LinkedIn filter codes\nconst publishedMap = {\n  '30 Days ago': 'r2592000',\n  '7 Days ago': 'r604800',\n  '1 Day ago': 'r86400'\n};\n\n// 3. Return structured output\nreturn [\n  {\n    json: {\n      jobTitle,\n      jobLocation,\n      publishedAt: publishedMap[publishedTime] ?? ''\n    }\n  }\n];\n"
+      },
+      "id": "0ac2ded3-5c05-4fa7-b4b6-2b680b7b7b1e",
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "value": "BHzefUZlZRKWxkTck",
+          "mode": "list",
+          "cachedResultName": "🔥 LinkedIn Jobs Scraper (bebity/linkedin-jobs-scraper)",
+          "cachedResultUrl": "https://console.apify.com/actors/BHzefUZlZRKWxkTck/input"
+        },
+        "customBody": "={\n  \"title\": \"{{ $json.jobTitle }}\",\n  \"location\": \"{{ $json.jobLocation }}\",\n  \"rows\": {{ $json['Total rows'] || 3 }},\n  \"publishedAt\": \"{{ $json.publishedAt }}\",\n  \"proxy\": {\n    \"useApifyProxy\": true,\n    \"apifyProxyGroups\": [\n      \"RESIDENTIAL\"\n    ]\n  }\n}",
+        "authentication": "apifyOAuth2Api"
+      },
+      "id": "f8691e5a-ed79-4968-b398-958baf5a975f",
+      "name": "Run an Actor and get dataset",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        688,
+        0
+      ],
+      "credentials": {
+        "apifyOAuth2Api": {
+          "id": "UgNtp37JDXlW1LoU",
+          "name": "Apify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "id",
+        "options": {}
+      },
+      "id": "674f78c5-14d1-4539-88e3-80a6c557bdeb",
+      "name": "Remove Duplicates",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        912,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "14WCXUCAW-FB91Te49WmsWkHEMZqvRgUTpZHCPtBU_5E",
+          "mode": "list",
+          "cachedResultName": "LinkedIn Job Scrapper",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14WCXUCAW-FB91Te49WmsWkHEMZqvRgUTpZHCPtBU_5E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1651066019,
+          "mode": "list",
+          "cachedResultName": "Output",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14WCXUCAW-FB91Te49WmsWkHEMZqvRgUTpZHCPtBU_5E/edit#gid=1651066019"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "e1c8d255-2b39-4eed-a893-09966acaf1e2",
+      "name": "Append row in sheet1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1136,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6EXrETHyoVcvlkII",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "On form submission": [
+      {
+        "json": {
+          "Job Title": "tableau developer",
+          "Location": "hyderabad",
+          "Skills": "tableau",
+          "Published Time": "1 Day ago",
+          "submittedAt": "2026-12-10T20:59:02.447+05:30",
+          "formMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Remove Duplicates": [
+      {
+        "json": {
+          "id": "4455931178",
+          "publishedAt": "2026-12-10",
+          "salary": "",
+          "scrapingInfo": {
+            "page": 1,
+            "index": 1,
+            "inputUrl": "",
+            "title": "tableau developer",
+            "location": "hyderabad"
+          },
+          "title": "Business Intelligence Engineer, Amazon Last Mile",
+          "jobUrl": "https://in.linkedin.com/jobs/view/business-intelligence-engineer-amazon-last-mile-at-amazon-4455931178?trk=public_jobs_topcard-title",
+          "companyName": "Amazon",
+          "companyUrl": "https://www.linkedin.com/company/amazon?trk=public_jobs_topcard-org-name",
+          "location": "Hyderabad, Telangana, India",
+          "postedTime": "22 hours ago",
+          "applicationsCount": "Over 200 applicants",
+          "description": "Description\n\nCome help Amazon create cutting-edge data and science-driven technologies for delivering packages to the doorstep of our customers! The Last Mile Routing & Planning organization builds the software, algorithms and tools that make the “magic” of home delivery happen: our flow, sort, dispatch and routing intelligence systems are responsible for the billions of daily decisions needed to plan and execute safe, efficient and frustration-free routes for drivers around the world. Our team supports deliveries (and pickups!) for Amazon Logistics, Prime Now, Amazon Flex, Amazon Fresh, Lockers, and other new initiatives.\n\nAs part of the Last Mile Science & Technology organization, you’ll partner closely with Product Managers, Data Scientists, and Software Engineers to drive improvements in Amazon's Last Mile delivery network. You will leverage data and analytics to generate insights that accelerate the scale, efficiency, and quality of the routes we build for our drivers through our end-to-end last mile planning systems. You will present your analyses, plans, and recommendations to senior leadership and connect new ideas to drive change. Analytical ingenuity and leadership, business acumen, effective communication capabilities, and the ability to work effectively with cross-functional teams in a fast paced environment are critical skills for this role.\n\nResponsibilities\n\n\n * Create actionable business insights through analytical and statistical rigor to answer business questions, drive business decisions, and develop recommendations to improve operations\n * Collaborate with Product Managers, software engineering, data science, and data engineering partners to design and develop analytic capabilities\n * Define and govern key business metrics, build automated dashboards and analytic self-service capabilities, and engineer data-driven processes that drive business value\n   \n   \n\nNavigate ambiguity to develop analytic solutions and shape work for junior team members\n\nBasic Qualifications\n\n\n * 3+ years of analyzing and interpreting data with Redshift, Oracle, NoSQL etc. experience\n * 2+ years of Tableau Desktop, Quicksight or other relevant data visualization software experience\n * Bachelor's degree or above in business administration, finance, economics, computer science, data science, engineering, or other related field, or 2+ years of Amazon RME (BB/3P) Full Time Exempt experience\n * Experience with data visualization using Tableau, Quicksight, or similar tools\n * Experience with data modeling, warehousing and building ETL pipelines\n * Experience in Statistical Analysis packages such as R, SAS and Matlab\n * Experience using SQL to pull data from a database or data warehouse and scripting experience (Python) to process data for modeling\n * Experience using SQL (Structured Query Language) to pull data from a database or data warehouse\n * Experience using Python scripting to process data for modeling\n   \n   \n\nPreferred Qualifications\n\n\n * Master's degree or above in BI, finance, engineering, statistics, computer science, mathematics or equivalent quantitative field\n * Knowledge of Microsoft Excel at an advanced level, including: pivot tables, macros, index/match, vlookup, VBA, data links, etc.\n * Experience with AWS solutions such as EC2, DynamoDB, S3, and Redshift\n * Experience in data mining, ETL, etc. and using databases in a business environment with large-scale, complex datasets\n * Experience developing and presenting recommendations of new metrics allowing better understanding of the performance of the business\n   \n   \n\nOur inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you’re applying in isn’t listed, please contact your Recruiting Partner.\n\n\nCompany - Amazon Dev Center India - Hyderabad\n\nJob ID: A10408712",
+          "contractType": "Full-time",
+          "experienceLevel": "Not Applicable",
+          "workType": "",
+          "sector": "Software Development",
+          "applyType": "EXTERNAL",
+          "applyUrl": "",
+          "descriptionHtml": "\n          <strong>Description<br><br></strong>Come help Amazon create cutting-edge data and science-driven technologies for delivering packages to the doorstep of our customers! The Last Mile Routing &amp; Planning organization builds the software, algorithms and tools that make the &#x201c;magic&#x201d; of home delivery happen: our flow, sort, dispatch and routing intelligence systems are responsible for the billions of daily decisions needed to plan and execute safe, efficient and frustration-free routes for drivers around the world. Our team supports deliveries (and pickups!) for Amazon Logistics, Prime Now, Amazon Flex, Amazon Fresh, Lockers, and other new initiatives.<br><br>As part of the Last Mile Science &amp; Technology organization, you&#x2019;ll partner closely with Product Managers, Data Scientists, and Software Engineers to drive improvements in Amazon&apos;s Last Mile delivery network. You will leverage data and analytics to generate insights that accelerate the scale, efficiency, and quality of the routes we build for our drivers through our end-to-end last mile planning systems. You will present your analyses, plans, and recommendations to senior leadership and connect new ideas to drive change. Analytical ingenuity and leadership, business acumen, effective communication capabilities, and the ability to work effectively with cross-functional teams in a fast paced environment are critical skills for this role.<br><br><strong>Responsibilities<br><br></strong><ul><li> Create actionable business insights through analytical and statistical rigor to answer business questions, drive business decisions, and develop recommendations to improve operations</li><li> Collaborate with Product Managers, software engineering, data science, and data engineering partners to design and develop analytic capabilities</li><li> Define and govern key business metrics, build automated dashboards and analytic self-service capabilities, and engineer data-driven processes that drive business value<br><br></li></ul>Navigate ambiguity to develop analytic solutions and shape work for junior team members<br><br><strong>Basic Qualifications<br><br></strong><ul><li> 3+ years of analyzing and interpreting data with Redshift, Oracle, NoSQL etc. experience</li><li> 2+ years of Tableau Desktop, Quicksight or other relevant data visualization software experience</li><li> Bachelor&apos;s degree or above in business administration, finance, economics, computer science, data science, engineering, or other related field, or 2+ years of Amazon RME (BB/3P) Full Time Exempt experience</li><li> Experience with data visualization using Tableau, Quicksight, or similar tools</li><li> Experience with data modeling, warehousing and building ETL pipelines</li><li> Experience in Statistical Analysis packages such as R, SAS and Matlab</li><li> Experience using SQL to pull data from a database or data warehouse and scripting experience (Python) to process data for modeling</li><li> Experience using SQL (Structured Query Language) to pull data from a database or data warehouse</li><li> Experience using Python scripting to process data for modeling<br><br></li></ul><strong>Preferred Qualifications<br><br></strong><ul><li> Master&apos;s degree or above in BI, finance, engineering, statistics, computer science, mathematics or equivalent quantitative field</li><li> Knowledge of Microsoft Excel at an advanced level, including: pivot tables, macros, index/match, vlookup, VBA, data links, etc.</li><li> Experience with AWS solutions such as EC2, DynamoDB, S3, and Redshift</li><li> Experience in data mining, ETL, etc. and using databases in a business environment with large-scale, complex datasets</li><li> Experience developing and presenting recommendations of new metrics allowing better understanding of the performance of the business<br><br></li></ul>Our inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you&#x2019;re applying in isn&#x2019;t listed, please contact your Recruiting Partner.<br><br><br><strong>Company</strong> - Amazon Dev Center India - Hyderabad<br><br>Job ID: A10408712\n        ",
+          "jobFunction": "",
+          "companyId": "1586",
+          "companyLogo": "https://media.licdn.com/dms/image/v2/D560BAQGDLy4STCnHbg/company-logo_100_100/B56ZnZxDipI0AQ-/0/1760295142304/amazon_logo?e=2147483647&v=beta&t=qIUP7OofXIuuuVACb5ToeWH9PHXrPYsS8jsTZ3Q0sUg",
+          "benefits": "",
+          "posterProfileUrl": "",
+          "posterFullName": "",
+          "companyEmployeeCount": 760338,
+          "companyFollowerCount": 37924422,
+          "companyIndustries": "Software Development",
+          "companySize": "10,001+ employees",
+          "companyType": "Public Company"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "id": "4481500528",
+          "publishedAt": "2026-12-10",
+          "salary": "",
+          "scrapingInfo": {
+            "page": 1,
+            "index": 2,
+            "inputUrl": "",
+            "title": "tableau developer",
+            "location": "hyderabad"
+          },
+          "title": "Business Intelligent Engineer II, Amazon Shipping",
+          "jobUrl": "https://in.linkedin.com/jobs/view/business-intelligent-engineer-ii-amazon-shipping-at-amazon-4481500528?trk=public_jobs_topcard-title",
+          "companyName": "Amazon",
+          "companyUrl": "https://www.linkedin.com/company/amazon?trk=public_jobs_topcard-org-name",
+          "location": "Hyderabad, Telangana, India",
+          "postedTime": "22 hours ago",
+          "applicationsCount": "198 applicants",
+          "description": "Description\n\nAmazon’s global fulfillment network enables any merchant to ship items that are ordered on Amazon to any place on earth. There is a complex network of ways in which items move between vendor locations, Amazon warehouses, and customer locations as well as several intermediate locations through which packages travel before reaching the customer. With a scale of millions of packages, each with different attributes and delivery requirements, what results is a highly dense graph of nodes.\n\nWe have built a highly respected BI and Data Engineering team which is focused on solving complex problems in worldwide transportation using workflows, optimization algorithms, and machine learning systems. These are large-scale distributed systems handling millions of packages being shipped through the Amazon logistics network.\n\nAs a Business Intelligence Engineer, you will develop datasets, dashboards, reports, and visualizations using BI tools, and provide data-driven recommendations to support strategic planning within Amazon Shipping. Additionally, you will deliver across planned projects that will improve overall cost and profitability for the business.\n\nKey job responsibilities\n\n\n * Data Management and Integration: Collect, process, and manage large datasets from various sources, ensuring data accuracy, consistency, and accessibility.\n * Data Analysis: Analyze complex data sets to identify trends, patterns, and insights that can inform business decisions.\n * Reporting and Visualization: Develop and maintain dashboards, reports, and visualizations to present data insights in an understandable and actionable format.\n * Stakeholder Collaboration: Work closely with stakeholders to understand their data needs, provide data-driven recommendations, and support strategic planning.\n * Tool and Technology Utilization: Utilize and stay updated with the latest BI tools and technologies to enhance data analysis and reporting capabilities.\n   \n   \n\nBasic Qualifications\n\n\n * 3+ years of analyzing and interpreting data with Redshift, Oracle, NoSQL etc. experience\n * Experience with data visualization using Tableau, Quicksight, or similar tools\n * Experience with data modeling, warehousing and building ETL pipelines\n * Experience in Statistical Analysis packages such as R, SAS and Matlab\n * Experience using SQL to pull data from a database or data warehouse and scripting experience (Python) to process data for modeling\n   \n   \n\nPreferred Qualifications\n\n\n * Experience with AWS solutions such as EC2, DynamoDB, S3, and Redshift\n * Experience in data mining, ETL, etc. and using databases in a business environment with large-scale, complex datasets\n   \n   \n\nOur inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you’re applying in isn’t listed, please contact your Recruiting Partner.\n\nnull\n\n\nCompany - ADCI HYD 13 SEZ\n\nJob ID: A10583223",
+          "contractType": "Full-time",
+          "experienceLevel": "Mid-Senior level",
+          "workType": "",
+          "sector": "Software Development",
+          "applyType": "EXTERNAL",
+          "applyUrl": "",
+          "descriptionHtml": "\n          <strong>Description<br><br></strong>Amazon&#x2019;s global fulfillment network enables any merchant to ship items that are ordered on Amazon to any place on earth. There is a complex network of ways in which items move between vendor locations, Amazon warehouses, and customer locations as well as several intermediate locations through which packages travel before reaching the customer. With a scale of millions of packages, each with different attributes and delivery requirements, what results is a highly dense graph of nodes.<br><br>We have built a highly respected BI and Data Engineering team which is focused on solving complex problems in worldwide transportation using workflows, optimization algorithms, and machine learning systems. These are large-scale distributed systems handling millions of packages being shipped through the Amazon logistics network.<br><br>As a Business Intelligence Engineer, you will develop datasets, dashboards, reports, and visualizations using BI tools, and provide data-driven recommendations to support strategic planning within Amazon Shipping. Additionally, you will deliver across planned projects that will improve overall cost and profitability for the business.<br><br>Key job responsibilities<br><br><ul><li> Data Management and Integration: Collect, process, and manage large datasets from various sources, ensuring data accuracy, consistency, and accessibility.</li><li> Data Analysis: Analyze complex data sets to identify trends, patterns, and insights that can inform business decisions.</li><li> Reporting and Visualization: Develop and maintain dashboards, reports, and visualizations to present data insights in an understandable and actionable format.</li><li> Stakeholder Collaboration: Work closely with stakeholders to understand their data needs, provide data-driven recommendations, and support strategic planning.</li><li> Tool and Technology Utilization: Utilize and stay updated with the latest BI tools and technologies to enhance data analysis and reporting capabilities.<br><br></li></ul><strong>Basic Qualifications<br><br></strong><ul><li> 3+ years of analyzing and interpreting data with Redshift, Oracle, NoSQL etc. experience</li><li> Experience with data visualization using Tableau, Quicksight, or similar tools</li><li> Experience with data modeling, warehousing and building ETL pipelines</li><li> Experience in Statistical Analysis packages such as R, SAS and Matlab</li><li> Experience using SQL to pull data from a database or data warehouse and scripting experience (Python) to process data for modeling<br><br></li></ul><strong>Preferred Qualifications<br><br></strong><ul><li> Experience with AWS solutions such as EC2, DynamoDB, S3, and Redshift</li><li> Experience in data mining, ETL, etc. and using databases in a business environment with large-scale, complex datasets<br><br></li></ul>Our inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you&#x2019;re applying in isn&#x2019;t listed, please contact your Recruiting Partner.<br><br>null<br><br><br><strong>Company</strong> - ADCI HYD 13 SEZ<br><br>Job ID: A10583223\n        ",
+          "jobFunction": "",
+          "companyId": "1586",
+          "companyLogo": "https://media.licdn.com/dms/image/v2/D560BAQGDLy4STCnHbg/company-logo_100_100/B56ZnZxDipI0AQ-/0/1760295142304/amazon_logo?e=2147483647&v=beta&t=qIUP7OofXIuuuVACb5ToeWH9PHXrPYsS8jsTZ3Q0sUg",
+          "benefits": "",
+          "posterProfileUrl": "",
+          "posterFullName": "",
+          "companyEmployeeCount": 760338,
+          "companyFollowerCount": 37924422,
+          "companyIndustries": "Software Development",
+          "companySize": "10,001+ employees",
+          "companyType": "Public Company"
+        },
+        "pairedItem": {
+          "item": 1
+        }
+      },
+      {
+        "json": {
+          "id": "4481286941",
+          "publishedAt": "2026-12-10",
+          "salary": "",
+          "scrapingInfo": {
+            "page": 1,
+            "index": 3,
+            "inputUrl": "",
+            "title": "tableau developer",
+            "location": "hyderabad"
+          },
+          "title": "Business Intelligent Engineer II, Amazon Shipping",
+          "jobUrl": "https://in.linkedin.com/jobs/view/business-intelligent-engineer-ii-amazon-shipping-at-amazon-4481286941?trk=public_jobs_topcard-title",
+          "companyName": "Amazon",
+          "companyUrl": "https://www.linkedin.com/company/amazon?trk=public_jobs_topcard-org-name",
+          "location": "Hyderabad, Telangana, India",
+          "postedTime": "22 hours ago",
+          "applicationsCount": "176 applicants",
+          "description": "Description\n\nAmazon’s global fulfillment network enables any merchant to ship items that are ordered on Amazon to any place on earth. There is a complex network of ways in which items move between vendor locations, Amazon warehouses, and customer locations as well as several intermediate locations through which packages travel before reaching the customer. With a scale of millions of packages, each with different attributes and delivery requirements, what results is a highly dense graph of nodes.\n\nWe have built a highly respected BI and Data Engineering team which is focused on solving complex problems in worldwide transportation using workflows, optimization algorithms, and machine learning systems. These are large-scale distributed systems handling millions of packages being shipped through the Amazon logistics network.\n\nAs a Business Intelligence Engineer, you will develop datasets, dashboards, reports, and visualizations using BI tools, and provide data-driven recommendations to support strategic planning within Amazon Shipping. Additionally, you will deliver across planned projects that will improve overall cost and profitability for the business.\n\nKey job responsibilities\n\n\n * Data Management and Integration: Collect, process, and manage large datasets from various sources, ensuring data accuracy, consistency, and accessibility.\n * Data Analysis: Analyze complex data sets to identify trends, patterns, and insights that can inform business decisions.\n * Reporting and Visualization: Develop and maintain dashboards, reports, and visualizations to present data insights in an understandable and actionable format.\n * Stakeholder Collaboration: Work closely with stakeholders to understand their data needs, provide data-driven recommendations, and support strategic planning.\n * Tool and Technology Utilization: Utilize and stay updated with the latest BI tools and technologies to enhance data analysis and reporting capabilities.\n   \n   \n\nBasic Qualifications\n\n\n * 3+ years of analyzing and interpreting data with Redshift, Oracle, NoSQL etc. experience\n * Experience with data visualization using Tableau, Quicksight, or similar tools\n * Experience with data modeling, warehousing and building ETL pipelines\n * Experience in Statistical Analysis packages such as R, SAS and Matlab\n * Experience using SQL to pull data from a database or data warehouse and scripting experience (Python) to process data for modeling\n   \n   \n\nPreferred Qualifications\n\n\n * Experience with AWS solutions such as EC2, DynamoDB, S3, and Redshift\n * Experience in data mining, ETL, etc. and using databases in a business environment with large-scale, complex datasets\n   \n   \n\nOur inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you’re applying in isn’t listed, please contact your Recruiting Partner.\n\nnull\n\n\nCompany - ADCI HYD 13 SEZ\n\nJob ID: A10583224",
+          "contractType": "Full-time",
+          "experienceLevel": "Mid-Senior level",
+          "workType": "",
+          "sector": "Software Development",
+          "applyType": "EXTERNAL",
+          "applyUrl": "",
+          "descriptionHtml": "\n          <strong>Description<br><br></strong>Amazon&#x2019;s global fulfillment network enables any merchant to ship items that are ordered on Amazon to any place on earth. There is a complex network of ways in which items move between vendor locations, Amazon warehouses, and customer locations as well as several intermediate locations through which packages travel before reaching the customer. With a scale of millions of packages, each with different attributes and delivery requirements, what results is a highly dense graph of nodes.<br><br>We have built a highly respected BI and Data Engineering team which is focused on solving complex problems in worldwide transportation using workflows, optimization algorithms, and machine learning systems. These are large-scale distributed systems handling millions of packages being shipped through the Amazon logistics network.<br><br>As a Business Intelligence Engineer, you will develop datasets, dashboards, reports, and visualizations using BI tools, and provide data-driven recommendations to support strategic planning within Amazon Shipping. Additionally, you will deliver across planned projects that will improve overall cost and profitability for the business.<br><br>Key job responsibilities<br><br><ul><li> Data Management and Integration: Collect, process, and manage large datasets from various sources, ensuring data accuracy, consistency, and accessibility.</li><li> Data Analysis: Analyze complex data sets to identify trends, patterns, and insights that can inform business decisions.</li><li> Reporting and Visualization: Develop and maintain dashboards, reports, and visualizations to present data insights in an understandable and actionable format.</li><li> Stakeholder Collaboration: Work closely with stakeholders to understand their data needs, provide data-driven recommendations, and support strategic planning.</li><li> Tool and Technology Utilization: Utilize and stay updated with the latest BI tools and technologies to enhance data analysis and reporting capabilities.<br><br></li></ul><strong>Basic Qualifications<br><br></strong><ul><li> 3+ years of analyzing and interpreting data with Redshift, Oracle, NoSQL etc. experience</li><li> Experience with data visualization using Tableau, Quicksight, or similar tools</li><li> Experience with data modeling, warehousing and building ETL pipelines</li><li> Experience in Statistical Analysis packages such as R, SAS and Matlab</li><li> Experience using SQL to pull data from a database or data warehouse and scripting experience (Python) to process data for modeling<br><br></li></ul><strong>Preferred Qualifications<br><br></strong><ul><li> Experience with AWS solutions such as EC2, DynamoDB, S3, and Redshift</li><li> Experience in data mining, ETL, etc. and using databases in a business environment with large-scale, complex datasets<br><br></li></ul>Our inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you&#x2019;re applying in isn&#x2019;t listed, please contact your Recruiting Partner.<br><br>null<br><br><br><strong>Company</strong> - ADCI HYD 13 SEZ<br><br>Job ID: A10583224\n        ",
+          "jobFunction": "",
+          "companyId": "1586",
+          "companyLogo": "https://media.licdn.com/dms/image/v2/D560BAQGDLy4STCnHbg/company-logo_100_100/B56ZnZxDipI0AQ-/0/1760295142304/amazon_logo?e=2147483647&v=beta&t=qIUP7OofXIuuuVACb5ToeWH9PHXrPYsS8jsTZ3Q0sUg",
+          "benefits": "",
+          "posterProfileUrl": "",
+          "posterFullName": "",
+          "companyEmployeeCount": 760338,
+          "companyFollowerCount": 37924422,
+          "companyIndustries": "Software Development",
+          "companySize": "10,001+ employees",
+          "companyType": "Public Company"
+        },
+        "pairedItem": {
+          "item": 2
+        }
+      }
+    ],
+    "Run an Actor and get dataset": [
+      {
+        "json": {
+          "id": "4455931178",
+          "publishedAt": "2026-12-10",
+          "salary": "",
+          "scrapingInfo": {
+            "page": 1,
+            "index": 1,
+            "inputUrl": "",
+            "title": "tableau developer",
+            "location": "hyderabad"
+          },
+          "title": "Business Intelligence Engineer, Amazon Last Mile",
+          "jobUrl": "https://in.linkedin.com/jobs/view/business-intelligence-engineer-amazon-last-mile-at-amazon-4455931178?trk=public_jobs_topcard-title",
+          "companyName": "Amazon",
+          "companyUrl": "https://www.linkedin.com/company/amazon?trk=public_jobs_topcard-org-name",
+          "location": "Hyderabad, Telangana, India",
+          "postedTime": "22 hours ago",
+          "applicationsCount": "Over 200 applicants",
+          "description": "Description\n\nCome help Amazon create cutting-edge data and science-driven technologies for delivering packages to the doorstep of our customers! The Last Mile Routing & Planning organization builds the software, algorithms and tools that make the “magic” of home delivery happen: our flow, sort, dispatch and routing intelligence systems are responsible for the billions of daily decisions needed to plan and execute safe, efficient and frustration-free routes for drivers around the world. Our team supports deliveries (and pickups!) for Amazon Logistics, Prime Now, Amazon Flex, Amazon Fresh, Lockers, and other new initiatives.\n\nAs part of the Last Mile Science & Technology organization, you’ll partner closely with Product Managers, Data Scientists, and Software Engineers to drive improvements in Amazon's Last Mile delivery network. You will leverage data and analytics to generate insights that accelerate the scale, efficiency, and quality of the routes we build for our drivers through our end-to-end last mile planning systems. You will present your analyses, plans, and recommendations to senior leadership and connect new ideas to drive change. Analytical ingenuity and leadership, business acumen, effective communication capabilities, and the ability to work effectively with cross-functional teams in a fast paced environment are critical skills for this role.\n\nResponsibilities\n\n\n * Create actionable business insights through analytical and statistical rigor to answer business questions, drive business decisions, and develop recommendations to improve operations\n * Collaborate with Product Managers, software engineering, data science, and data engineering partners to design and develop analytic capabilities\n * Define and govern key business metrics, build automated dashboards and analytic self-service capabilities, and engineer data-driven processes that drive business value\n   \n   \n\nNavigate ambiguity to develop analytic solutions and shape work for junior team members\n\nBasic Qualifications\n\n\n * 3+ years of analyzing and interpreting data with Redshift, Oracle, NoSQL etc. experience\n * 2+ years of Tableau Desktop, Quicksight or other relevant data visualization software experience\n * Bachelor's degree or above in business administration, finance, economics, computer science, data science, engineering, or other related field, or 2+ years of Amazon RME (BB/3P) Full Time Exempt experience\n * Experience with data visualization using Tableau, Quicksight, or similar tools\n * Experience with data modeling, warehousing and building ETL pipelines\n * Experience in Statistical Analysis packages such as R, SAS and Matlab\n * Experience using SQL to pull data from a database or data warehouse and scripting experience (Python) to process data for modeling\n * Experience using SQL (Structured Query Language) to pull data from a database or data warehouse\n * Experience using Python scripting to process data for modeling\n   \n   \n\nPreferred Qualifications\n\n\n * Master's degree or above in BI, finance, engineering, statistics, computer science, mathematics or equivalent quantitative field\n * Knowledge of Microsoft Excel at an advanced level, including: pivot tables, macros, index/match, vlookup, VBA, data links, etc.\n * Experience with AWS solutions such as EC2, DynamoDB, S3, and Redshift\n * Experience in data mining, ETL, etc. and using databases in a business environment with large-scale, complex datasets\n * Experience developing and presenting recommendations of new metrics allowing better understanding of the performance of the business\n   \n   \n\nOur inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you’re applying in isn’t listed, please contact your Recruiting Partner.\n\n\nCompany - Amazon Dev Center India - Hyderabad\n\nJob ID: A10408712",
+          "contractType": "Full-time",
+          "experienceLevel": "Not Applicable",
+          "workType": "",
+          "sector": "Software Development",
+          "applyType": "EXTERNAL",
+          "applyUrl": "",
+          "descriptionHtml": "\n          <strong>Description<br><br></strong>Come help Amazon create cutting-edge data and science-driven technologies for delivering packages to the doorstep of our customers! The Last Mile Routing &amp; Planning organization builds the software, algorithms and tools that make the &#x201c;magic&#x201d; of home delivery happen: our flow, sort, dispatch and routing intelligence systems are responsible for the billions of daily decisions needed to plan and execute safe, efficient and frustration-free routes for drivers around the world. Our team supports deliveries (and pickups!) for Amazon Logistics, Prime Now, Amazon Flex, Amazon Fresh, Lockers, and other new initiatives.<br><br>As part of the Last Mile Science &amp; Technology organization, you&#x2019;ll partner closely with Product Managers, Data Scientists, and Software Engineers to drive improvements in Amazon&apos;s Last Mile delivery network. You will leverage data and analytics to generate insights that accelerate the scale, efficiency, and quality of the routes we build for our drivers through our end-to-end last mile planning systems. You will present your analyses, plans, and recommendations to senior leadership and connect new ideas to drive change. Analytical ingenuity and leadership, business acumen, effective communication capabilities, and the ability to work effectively with cross-functional teams in a fast paced environment are critical skills for this role.<br><br><strong>Responsibilities<br><br></strong><ul><li> Create actionable business insights through analytical and statistical rigor to answer business questions, drive business decisions, and develop recommendations to improve operations</li><li> Collaborate with Product Managers, software engineering, data science, and data engineering partners to design and develop analytic capabilities</li><li> Define and govern key business metrics, build automated dashboards and analytic self-service capabilities, and engineer data-driven processes that drive business value<br><br></li></ul>Navigate ambiguity to develop analytic solutions and shape work for junior team members<br><br><strong>Basic Qualifications<br><br></strong><ul><li> 3+ years of analyzing and interpreting data with Redshift, Oracle, NoSQL etc. experience</li><li> 2+ years of Tableau Desktop, Quicksight or other relevant data visualization software experience</li><li> Bachelor&apos;s degree or above in business administration, finance, economics, computer science, data science, engineering, or other related field, or 2+ years of Amazon RME (BB/3P) Full Time Exempt experience</li><li> Experience with data visualization using Tableau, Quicksight, or similar tools</li><li> Experience with data modeling, warehousing and building ETL pipelines</li><li> Experience in Statistical Analysis packages such as R, SAS and Matlab</li><li> Experience using SQL to pull data from a database or data warehouse and scripting experience (Python) to process data for modeling</li><li> Experience using SQL (Structured Query Language) to pull data from a database or data warehouse</li><li> Experience using Python scripting to process data for modeling<br><br></li></ul><strong>Preferred Qualifications<br><br></strong><ul><li> Master&apos;s degree or above in BI, finance, engineering, statistics, computer science, mathematics or equivalent quantitative field</li><li> Knowledge of Microsoft Excel at an advanced level, including: pivot tables, macros, index/match, vlookup, VBA, data links, etc.</li><li> Experience with AWS solutions such as EC2, DynamoDB, S3, and Redshift</li><li> Experience in data mining, ETL, etc. and using databases in a business environment with large-scale, complex datasets</li><li> Experience developing and presenting recommendations of new metrics allowing better understanding of the performance of the business<br><br></li></ul>Our inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you&#x2019;re applying in isn&#x2019;t listed, please contact your Recruiting Partner.<br><br><br><strong>Company</strong> - Amazon Dev Center India - Hyderabad<br><br>Job ID: A10408712\n        ",
+          "jobFunction": "",
+          "companyId": "1586",
+          "companyLogo": "https://media.licdn.com/dms/image/v2/D560BAQGDLy4STCnHbg/company-logo_100_100/B56ZnZxDipI0AQ-/0/1760295142304/amazon_logo?e=2147483647&v=beta&t=qIUP7OofXIuuuVACb5ToeWH9PHXrPYsS8jsTZ3Q0sUg",
+          "benefits": "",
+          "posterProfileUrl": "",
+          "posterFullName": "",
+          "companyEmployeeCount": 760338,
+          "companyFollowerCount": 37924422,
+          "companyIndustries": "Software Development",
+          "companySize": "10,001+ employees",
+          "companyType": "Public Company"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "id": "4481500528",
+          "publishedAt": "2026-12-10",
+          "salary": "",
+          "scrapingInfo": {
+            "page": 1,
+            "index": 2,
+            "inputUrl": "",
+            "title": "tableau developer",
+            "location": "hyderabad"
+          },
+          "title": "Business Intelligent Engineer II, Amazon Shipping",
+          "jobUrl": "https://in.linkedin.com/jobs/view/business-intelligent-engineer-ii-amazon-shipping-at-amazon-4481500528?trk=public_jobs_topcard-title",
+          "companyName": "Amazon",
+          "companyUrl": "https://www.linkedin.com/company/amazon?trk=public_jobs_topcard-org-name",
+          "location": "Hyderabad, Telangana, India",
+          "postedTime": "22 hours ago",
+          "applicationsCount": "198 applicants",
+          "description": "Description\n\nAmazon’s global fulfillment network enables any merchant to ship items that are ordered on Amazon to any place on earth. There is a complex network of ways in which items move between vendor locations, Amazon warehouses, and customer locations as well as several intermediate locations through which packages travel before reaching the customer. With a scale of millions of packages, each with different attributes and delivery requirements, what results is a highly dense graph of nodes.\n\nWe have built a highly respected BI and Data Engineering team which is focused on solving complex problems in worldwide transportation using workflows, optimization algorithms, and machine learning systems. These are large-scale distributed systems handling millions of packages being shipped through the Amazon logistics network.\n\nAs a Business Intelligence Engineer, you will develop datasets, dashboards, reports, and visualizations using BI tools, and provide data-driven recommendations to support strategic planning within Amazon Shipping. Additionally, you will deliver across planned projects that will improve overall cost and profitability for the business.\n\nKey job responsibilities\n\n\n * Data Management and Integration: Collect, process, and manage large datasets from various sources, ensuring data accuracy, consistency, and accessibility.\n * Data Analysis: Analyze complex data sets to identify trends, patterns, and insights that can inform business decisions.\n * Reporting and Visualization: Develop and maintain dashboards, reports, and visualizations to present data insights in an understandable and actionable format.\n * Stakeholder Collaboration: Work closely with stakeholders to understand their data needs, provide data-driven recommendations, and support strategic planning.\n * Tool and Technology Utilization: Utilize and stay updated with the latest BI tools and technologies to enhance data analysis and reporting capabilities.\n   \n   \n\nBasic Qualifications\n\n\n * 3+ years of analyzing and interpreting data with Redshift, Oracle, NoSQL etc. experience\n * Experience with data visualization using Tableau, Quicksight, or similar tools\n * Experience with data modeling, warehousing and building ETL pipelines\n * Experience in Statistical Analysis packages such as R, SAS and Matlab\n * Experience using SQL to pull data from a database or data warehouse and scripting experience (Python) to process data for modeling\n   \n   \n\nPreferred Qualifications\n\n\n * Experience with AWS solutions such as EC2, DynamoDB, S3, and Redshift\n * Experience in data mining, ETL, etc. and using databases in a business environment with large-scale, complex datasets\n   \n   \n\nOur inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you’re applying in isn’t listed, please contact your Recruiting Partner.\n\nnull\n\n\nCompany - ADCI HYD 13 SEZ\n\nJob ID: A10583223",
+          "contractType": "Full-time",
+          "experienceLevel": "Mid-Senior level",
+          "workType": "",
+          "sector": "Software Development",
+          "applyType": "EXTERNAL",
+          "applyUrl": "",
+          "descriptionHtml": "\n          <strong>Description<br><br></strong>Amazon&#x2019;s global fulfillment network enables any merchant to ship items that are ordered on Amazon to any place on earth. There is a complex network of ways in which items move between vendor locations, Amazon warehouses, and customer locations as well as several intermediate locations through which packages travel before reaching the customer. With a scale of millions of packages, each with different attributes and delivery requirements, what results is a highly dense graph of nodes.<br><br>We have built a highly respected BI and Data Engineering team which is focused on solving complex problems in worldwide transportation using workflows, optimization algorithms, and machine learning systems. These are large-scale distributed systems handling millions of packages being shipped through the Amazon logistics network.<br><br>As a Business Intelligence Engineer, you will develop datasets, dashboards, reports, and visualizations using BI tools, and provide data-driven recommendations to support strategic planning within Amazon Shipping. Additionally, you will deliver across planned projects that will improve overall cost and profitability for the business.<br><br>Key job responsibilities<br><br><ul><li> Data Management and Integration: Collect, process, and manage large datasets from various sources, ensuring data accuracy, consistency, and accessibility.</li><li> Data Analysis: Analyze complex data sets to identify trends, patterns, and insights that can inform business decisions.</li><li> Reporting and Visualization: Develop and maintain dashboards, reports, and visualizations to present data insights in an understandable and actionable format.</li><li> Stakeholder Collaboration: Work closely with stakeholders to understand their data needs, provide data-driven recommendations, and support strategic planning.</li><li> Tool and Technology Utilization: Utilize and stay updated with the latest BI tools and technologies to enhance data analysis and reporting capabilities.<br><br></li></ul><strong>Basic Qualifications<br><br></strong><ul><li> 3+ years of analyzing and interpreting data with Redshift, Oracle, NoSQL etc. experience</li><li> Experience with data visualization using Tableau, Quicksight, or similar tools</li><li> Experience with data modeling, warehousing and building ETL pipelines</li><li> Experience in Statistical Analysis packages such as R, SAS and Matlab</li><li> Experience using SQL to pull data from a database or data warehouse and scripting experience (Python) to process data for modeling<br><br></li></ul><strong>Preferred Qualifications<br><br></strong><ul><li> Experience with AWS solutions such as EC2, DynamoDB, S3, and Redshift</li><li> Experience in data mining, ETL, etc. and using databases in a business environment with large-scale, complex datasets<br><br></li></ul>Our inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you&#x2019;re applying in isn&#x2019;t listed, please contact your Recruiting Partner.<br><br>null<br><br><br><strong>Company</strong> - ADCI HYD 13 SEZ<br><br>Job ID: A10583223\n        ",
+          "jobFunction": "",
+          "companyId": "1586",
+          "companyLogo": "https://media.licdn.com/dms/image/v2/D560BAQGDLy4STCnHbg/company-logo_100_100/B56ZnZxDipI0AQ-/0/1760295142304/amazon_logo?e=2147483647&v=beta&t=qIUP7OofXIuuuVACb5ToeWH9PHXrPYsS8jsTZ3Q0sUg",
+          "benefits": "",
+          "posterProfileUrl": "",
+          "posterFullName": "",
+          "companyEmployeeCount": 760338,
+          "companyFollowerCount": 37924422,
+          "companyIndustries": "Software Development",
+          "companySize": "10,001+ employees",
+          "companyType": "Public Company"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "id": "4481286941",
+          "publishedAt": "2026-12-10",
+          "salary": "",
+          "scrapingInfo": {
+            "page": 1,
+            "index": 3,
+            "inputUrl": "",
+            "title": "tableau developer",
+            "location": "hyderabad"
+          },
+          "title": "Business Intelligent Engineer II, Amazon Shipping",
+          "jobUrl": "https://in.linkedin.com/jobs/view/business-intelligent-engineer-ii-amazon-shipping-at-amazon-4481286941?trk=public_jobs_topcard-title",
+          "companyName": "Amazon",
+          "companyUrl": "https://www.linkedin.com/company/amazon?trk=public_jobs_topcard-org-name",
+          "location": "Hyderabad, Telangana, India",
+          "postedTime": "22 hours ago",
+          "applicationsCount": "176 applicants",
+          "description": "Description\n\nAmazon’s global fulfillment network enables any merchant to ship items that are ordered on Amazon to any place on earth. There is a complex network of ways in which items move between vendor locations, Amazon warehouses, and customer locations as well as several intermediate locations through which packages travel before reaching the customer. With a scale of millions of packages, each with different attributes and delivery requirements, what results is a highly dense graph of nodes.\n\nWe have built a highly respected BI and Data Engineering team which is focused on solving complex problems in worldwide transportation using workflows, optimization algorithms, and machine learning systems. These are large-scale distributed systems handling millions of packages being shipped through the Amazon logistics network.\n\nAs a Business Intelligence Engineer, you will develop datasets, dashboards, reports, and visualizations using BI tools, and provide data-driven recommendations to support strategic planning within Amazon Shipping. Additionally, you will deliver across planned projects that will improve overall cost and profitability for the business.\n\nKey job responsibilities\n\n\n * Data Management and Integration: Collect, process, and manage large datasets from various sources, ensuring data accuracy, consistency, and accessibility.\n * Data Analysis: Analyze complex data sets to identify trends, patterns, and insights that can inform business decisions.\n * Reporting and Visualization: Develop and maintain dashboards, reports, and visualizations to present data insights in an understandable and actionable format.\n * Stakeholder Collaboration: Work closely with stakeholders to understand their data needs, provide data-driven recommendations, and support strategic planning.\n * Tool and Technology Utilization: Utilize and stay updated with the latest BI tools and technologies to enhance data analysis and reporting capabilities.\n   \n   \n\nBasic Qualifications\n\n\n * 3+ years of analyzing and interpreting data with Redshift, Oracle, NoSQL etc. experience\n * Experience with data visualization using Tableau, Quicksight, or similar tools\n * Experience with data modeling, warehousing and building ETL pipelines\n * Experience in Statistical Analysis packages such as R, SAS and Matlab\n * Experience using SQL to pull data from a database or data warehouse and scripting experience (Python) to process data for modeling\n   \n   \n\nPreferred Qualifications\n\n\n * Experience with AWS solutions such as EC2, DynamoDB, S3, and Redshift\n * Experience in data mining, ETL, etc. and using databases in a business environment with large-scale, complex datasets\n   \n   \n\nOur inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you’re applying in isn’t listed, please contact your Recruiting Partner.\n\nnull\n\n\nCompany - ADCI HYD 13 SEZ\n\nJob ID: A10583224",
+          "contractType": "Full-time",
+          "experienceLevel": "Mid-Senior level",
+          "workType": "",
+          "sector": "Software Development",
+          "applyType": "EXTERNAL",
+          "applyUrl": "",
+          "descriptionHtml": "\n          <strong>Description<br><br></strong>Amazon&#x2019;s global fulfillment network enables any merchant to ship items that are ordered on Amazon to any place on earth. There is a complex network of ways in which items move between vendor locations, Amazon warehouses, and customer locations as well as several intermediate locations through which packages travel before reaching the customer. With a scale of millions of packages, each with different attributes and delivery requirements, what results is a highly dense graph of nodes.<br><br>We have built a highly respected BI and Data Engineering team which is focused on solving complex problems in worldwide transportation using workflows, optimization algorithms, and machine learning systems. These are large-scale distributed systems handling millions of packages being shipped through the Amazon logistics network.<br><br>As a Business Intelligence Engineer, you will develop datasets, dashboards, reports, and visualizations using BI tools, and provide data-driven recommendations to support strategic planning within Amazon Shipping. Additionally, you will deliver across planned projects that will improve overall cost and profitability for the business.<br><br>Key job responsibilities<br><br><ul><li> Data Management and Integration: Collect, process, and manage large datasets from various sources, ensuring data accuracy, consistency, and accessibility.</li><li> Data Analysis: Analyze complex data sets to identify trends, patterns, and insights that can inform business decisions.</li><li> Reporting and Visualization: Develop and maintain dashboards, reports, and visualizations to present data insights in an understandable and actionable format.</li><li> Stakeholder Collaboration: Work closely with stakeholders to understand their data needs, provide data-driven recommendations, and support strategic planning.</li><li> Tool and Technology Utilization: Utilize and stay updated with the latest BI tools and technologies to enhance data analysis and reporting capabilities.<br><br></li></ul><strong>Basic Qualifications<br><br></strong><ul><li> 3+ years of analyzing and interpreting data with Redshift, Oracle, NoSQL etc. experience</li><li> Experience with data visualization using Tableau, Quicksight, or similar tools</li><li> Experience with data modeling, warehousing and building ETL pipelines</li><li> Experience in Statistical Analysis packages such as R, SAS and Matlab</li><li> Experience using SQL to pull data from a database or data warehouse and scripting experience (Python) to process data for modeling<br><br></li></ul><strong>Preferred Qualifications<br><br></strong><ul><li> Experience with AWS solutions such as EC2, DynamoDB, S3, and Redshift</li><li> Experience in data mining, ETL, etc. and using databases in a business environment with large-scale, complex datasets<br><br></li></ul>Our inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you&#x2019;re applying in isn&#x2019;t listed, please contact your Recruiting Partner.<br><br>null<br><br><br><strong>Company</strong> - ADCI HYD 13 SEZ<br><br>Job ID: A10583224\n        ",
+          "jobFunction": "",
+          "companyId": "1586",
+          "companyLogo": "https://media.licdn.com/dms/image/v2/D560BAQGDLy4STCnHbg/company-logo_100_100/B56ZnZxDipI0AQ-/0/1760295142304/amazon_logo?e=2147483647&v=beta&t=qIUP7OofXIuuuVACb5ToeWH9PHXrPYsS8jsTZ3Q0sUg",
+          "benefits": "",
+          "posterProfileUrl": "",
+          "posterFullName": "",
+          "companyEmployeeCount": 760338,
+          "companyFollowerCount": 37924422,
+          "companyIndustries": "Software Development",
+          "companySize": "10,001+ employees",
+          "companyType": "Public Company"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Code in JavaScript": [
+      {
+        "json": {
+          "jobTitle": "tableau developer",
+          "jobLocation": "hyderabad",
+          "publishedAt": "r86400"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Edit Fields": [
+      {
+        "json": {
+          "Job Title": "tableau developer",
+          "Job Location": "hyderabad",
+          "Published time": "1 Day ago"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Append row in sheet1": [
+      {
+        "json": {
+          "id": "4455931178",
+          "publishedAt": "2026-12-10",
+          "salary": "",
+          "scrapingInfo": {
+            "page": 1,
+            "index": 1,
+            "inputUrl": "",
+            "title": "tableau developer",
+            "location": "hyderabad"
+          },
+          "title": "Business Intelligence Engineer, Amazon Last Mile",
+          "jobUrl": "https://in.linkedin.com/jobs/view/business-intelligence-engineer-amazon-last-mile-at-amazon-4455931178?trk=public_jobs_topcard-title",
+          "companyName": "Amazon",
+          "companyUrl": "https://www.linkedin.com/company/amazon?trk=public_jobs_topcard-org-name",
+          "location": "Hyderabad, Telangana, India",
+          "postedTime": "22 hours ago",
+          "applicationsCount": "Over 200 applicants",
+          "description": "Description\n\nCome help Amazon create cutting-edge data and science-driven technologies for delivering packages to the doorstep of our customers! The Last Mile Routing & Planning organization builds the software, algorithms and tools that make the “magic” of home delivery happen: our flow, sort, dispatch and routing intelligence systems are responsible for the billions of daily decisions needed to plan and execute safe, efficient and frustration-free routes for drivers around the world. Our team supports deliveries (and pickups!) for Amazon Logistics, Prime Now, Amazon Flex, Amazon Fresh, Lockers, and other new initiatives.\n\nAs part of the Last Mile Science & Technology organization, you’ll partner closely with Product Managers, Data Scientists, and Software Engineers to drive improvements in Amazon's Last Mile delivery network. You will leverage data and analytics to generate insights that accelerate the scale, efficiency, and quality of the routes we build for our drivers through our end-to-end last mile planning systems. You will present your analyses, plans, and recommendations to senior leadership and connect new ideas to drive change. Analytical ingenuity and leadership, business acumen, effective communication capabilities, and the ability to work effectively with cross-functional teams in a fast paced environment are critical skills for this role.\n\nResponsibilities\n\n\n * Create actionable business insights through analytical and statistical rigor to answer business questions, drive business decisions, and develop recommendations to improve operations\n * Collaborate with Product Managers, software engineering, data science, and data engineering partners to design and develop analytic capabilities\n * Define and govern key business metrics, build automated dashboards and analytic self-service capabilities, and engineer data-driven processes that drive business value\n   \n   \n\nNavigate ambiguity to develop analytic solutions and shape work for junior team members\n\nBasic Qualifications\n\n\n * 3+ years of analyzing and interpreting data with Redshift, Oracle, NoSQL etc. experience\n * 2+ years of Tableau Desktop, Quicksight or other relevant data visualization software experience\n * Bachelor's degree or above in business administration, finance, economics, computer science, data science, engineering, or other related field, or 2+ years of Amazon RME (BB/3P) Full Time Exempt experience\n * Experience with data visualization using Tableau, Quicksight, or similar tools\n * Experience with data modeling, warehousing and building ETL pipelines\n * Experience in Statistical Analysis packages such as R, SAS and Matlab\n * Experience using SQL to pull data from a database or data warehouse and scripting experience (Python) to process data for modeling\n * Experience using SQL (Structured Query Language) to pull data from a database or data warehouse\n * Experience using Python scripting to process data for modeling\n   \n   \n\nPreferred Qualifications\n\n\n * Master's degree or above in BI, finance, engineering, statistics, computer science, mathematics or equivalent quantitative field\n * Knowledge of Microsoft Excel at an advanced level, including: pivot tables, macros, index/match, vlookup, VBA, data links, etc.\n * Experience with AWS solutions such as EC2, DynamoDB, S3, and Redshift\n * Experience in data mining, ETL, etc. and using databases in a business environment with large-scale, complex datasets\n * Experience developing and presenting recommendations of new metrics allowing better understanding of the performance of the business\n   \n   \n\nOur inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you’re applying in isn’t listed, please contact your Recruiting Partner.\n\n\nCompany - Amazon Dev Center India - Hyderabad\n\nJob ID: A10408712",
+          "contractType": "Full-time",
+          "experienceLevel": "Not Applicable",
+          "workType": "",
+          "sector": "Software Development",
+          "applyType": "EXTERNAL",
+          "applyUrl": "",
+          "descriptionHtml": "\n          <strong>Description<br><br></strong>Come help Amazon create cutting-edge data and science-driven technologies for delivering packages to the doorstep of our customers! The Last Mile Routing &amp; Planning organization builds the software, algorithms and tools that make the &#x201c;magic&#x201d; of home delivery happen: our flow, sort, dispatch and routing intelligence systems are responsible for the billions of daily decisions needed to plan and execute safe, efficient and frustration-free routes for drivers around the world. Our team supports deliveries (and pickups!) for Amazon Logistics, Prime Now, Amazon Flex, Amazon Fresh, Lockers, and other new initiatives.<br><br>As part of the Last Mile Science &amp; Technology organization, you&#x2019;ll partner closely with Product Managers, Data Scientists, and Software Engineers to drive improvements in Amazon&apos;s Last Mile delivery network. You will leverage data and analytics to generate insights that accelerate the scale, efficiency, and quality of the routes we build for our drivers through our end-to-end last mile planning systems. You will present your analyses, plans, and recommendations to senior leadership and connect new ideas to drive change. Analytical ingenuity and leadership, business acumen, effective communication capabilities, and the ability to work effectively with cross-functional teams in a fast paced environment are critical skills for this role.<br><br><strong>Responsibilities<br><br></strong><ul><li> Create actionable business insights through analytical and statistical rigor to answer business questions, drive business decisions, and develop recommendations to improve operations</li><li> Collaborate with Product Managers, software engineering, data science, and data engineering partners to design and develop analytic capabilities</li><li> Define and govern key business metrics, build automated dashboards and analytic self-service capabilities, and engineer data-driven processes that drive business value<br><br></li></ul>Navigate ambiguity to develop analytic solutions and shape work for junior team members<br><br><strong>Basic Qualifications<br><br></strong><ul><li> 3+ years of analyzing and interpreting data with Redshift, Oracle, NoSQL etc. experience</li><li> 2+ years of Tableau Desktop, Quicksight or other relevant data visualization software experience</li><li> Bachelor&apos;s degree or above in business administration, finance, economics, computer science, data science, engineering, or other related field, or 2+ years of Amazon RME (BB/3P) Full Time Exempt experience</li><li> Experience with data visualization using Tableau, Quicksight, or similar tools</li><li> Experience with data modeling, warehousing and building ETL pipelines</li><li> Experience in Statistical Analysis packages such as R, SAS and Matlab</li><li> Experience using SQL to pull data from a database or data warehouse and scripting experience (Python) to process data for modeling</li><li> Experience using SQL (Structured Query Language) to pull data from a database or data warehouse</li><li> Experience using Python scripting to process data for modeling<br><br></li></ul><strong>Preferred Qualifications<br><br></strong><ul><li> Master&apos;s degree or above in BI, finance, engineering, statistics, computer science, mathematics or equivalent quantitative field</li><li> Knowledge of Microsoft Excel at an advanced level, including: pivot tables, macros, index/match, vlookup, VBA, data links, etc.</li><li> Experience with AWS solutions such as EC2, DynamoDB, S3, and Redshift</li><li> Experience in data mining, ETL, etc. and using databases in a business environment with large-scale, complex datasets</li><li> Experience developing and presenting recommendations of new metrics allowing better understanding of the performance of the business<br><br></li></ul>Our inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you&#x2019;re applying in isn&#x2019;t listed, please contact your Recruiting Partner.<br><br><br><strong>Company</strong> - Amazon Dev Center India - Hyderabad<br><br>Job ID: A10408712\n        ",
+          "jobFunction": "",
+          "companyId": "1586",
+          "companyLogo": "https://media.licdn.com/dms/image/v2/D560BAQGDLy4STCnHbg/company-logo_100_100/B56ZnZxDipI0AQ-/0/1760295142304/amazon_logo?e=2147483647&v=beta&t=qIUP7OofXIuuuVACb5ToeWH9PHXrPYsS8jsTZ3Q0sUg",
+          "benefits": "",
+          "posterProfileUrl": "",
+          "posterFullName": "",
+          "companyEmployeeCount": 760338,
+          "companyFollowerCount": 37924422,
+          "companyIndustries": "Software Development",
+          "companySize": "10,001+ employees",
+          "companyType": "Public Company"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "id": "4481500528",
+          "publishedAt": "2026-12-10",
+          "salary": "",
+          "scrapingInfo": {
+            "page": 1,
+            "index": 2,
+            "inputUrl": "",
+            "title": "tableau developer",
+            "location": "hyderabad"
+          },
+          "title": "Business Intelligent Engineer II, Amazon Shipping",
+          "jobUrl": "https://in.linkedin.com/jobs/view/business-intelligent-engineer-ii-amazon-shipping-at-amazon-4481500528?trk=public_jobs_topcard-title",
+          "companyName": "Amazon",
+          "companyUrl": "https://www.linkedin.com/company/amazon?trk=public_jobs_topcard-org-name",
+          "location": "Hyderabad, Telangana, India",
+          "postedTime": "22 hours ago",
+          "applicationsCount": "198 applicants",
+          "description": "Description\n\nAmazon’s global fulfillment network enables any merchant to ship items that are ordered on Amazon to any place on earth. There is a complex network of ways in which items move between vendor locations, Amazon warehouses, and customer locations as well as several intermediate locations through which packages travel before reaching the customer. With a scale of millions of packages, each with different attributes and delivery requirements, what results is a highly dense graph of nodes.\n\nWe have built a highly respected BI and Data Engineering team which is focused on solving complex problems in worldwide transportation using workflows, optimization algorithms, and machine learning systems. These are large-scale distributed systems handling millions of packages being shipped through the Amazon logistics network.\n\nAs a Business Intelligence Engineer, you will develop datasets, dashboards, reports, and visualizations using BI tools, and provide data-driven recommendations to support strategic planning within Amazon Shipping. Additionally, you will deliver across planned projects that will improve overall cost and profitability for the business.\n\nKey job responsibilities\n\n\n * Data Management and Integration: Collect, process, and manage large datasets from various sources, ensuring data accuracy, consistency, and accessibility.\n * Data Analysis: Analyze complex data sets to identify trends, patterns, and insights that can inform business decisions.\n * Reporting and Visualization: Develop and maintain dashboards, reports, and visualizations to present data insights in an understandable and actionable format.\n * Stakeholder Collaboration: Work closely with stakeholders to understand their data needs, provide data-driven recommendations, and support strategic planning.\n * Tool and Technology Utilization: Utilize and stay updated with the latest BI tools and technologies to enhance data analysis and reporting capabilities.\n   \n   \n\nBasic Qualifications\n\n\n * 3+ years of analyzing and interpreting data with Redshift, Oracle, NoSQL etc. experience\n * Experience with data visualization using Tableau, Quicksight, or similar tools\n * Experience with data modeling, warehousing and building ETL pipelines\n * Experience in Statistical Analysis packages such as R, SAS and Matlab\n * Experience using SQL to pull data from a database or data warehouse and scripting experience (Python) to process data for modeling\n   \n   \n\nPreferred Qualifications\n\n\n * Experience with AWS solutions such as EC2, DynamoDB, S3, and Redshift\n * Experience in data mining, ETL, etc. and using databases in a business environment with large-scale, complex datasets\n   \n   \n\nOur inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you’re applying in isn’t listed, please contact your Recruiting Partner.\n\nnull\n\n\nCompany - ADCI HYD 13 SEZ\n\nJob ID: A10583223",
+          "contractType": "Full-time",
+          "experienceLevel": "Mid-Senior level",
+          "workType": "",
+          "sector": "Software Development",
+          "applyType": "EXTERNAL",
+          "applyUrl": "",
+          "descriptionHtml": "\n          <strong>Description<br><br></strong>Amazon&#x2019;s global fulfillment network enables any merchant to ship items that are ordered on Amazon to any place on earth. There is a complex network of ways in which items move between vendor locations, Amazon warehouses, and customer locations as well as several intermediate locations through which packages travel before reaching the customer. With a scale of millions of packages, each with different attributes and delivery requirements, what results is a highly dense graph of nodes.<br><br>We have built a highly respected BI and Data Engineering team which is focused on solving complex problems in worldwide transportation using workflows, optimization algorithms, and machine learning systems. These are large-scale distributed systems handling millions of packages being shipped through the Amazon logistics network.<br><br>As a Business Intelligence Engineer, you will develop datasets, dashboards, reports, and visualizations using BI tools, and provide data-driven recommendations to support strategic planning within Amazon Shipping. Additionally, you will deliver across planned projects that will improve overall cost and profitability for the business.<br><br>Key job responsibilities<br><br><ul><li> Data Management and Integration: Collect, process, and manage large datasets from various sources, ensuring data accuracy, consistency, and accessibility.</li><li> Data Analysis: Analyze complex data sets to identify trends, patterns, and insights that can inform business decisions.</li><li> Reporting and Visualization: Develop and maintain dashboards, reports, and visualizations to present data insights in an understandable and actionable format.</li><li> Stakeholder Collaboration: Work closely with stakeholders to understand their data needs, provide data-driven recommendations, and support strategic planning.</li><li> Tool and Technology Utilization: Utilize and stay updated with the latest BI tools and technologies to enhance data analysis and reporting capabilities.<br><br></li></ul><strong>Basic Qualifications<br><br></strong><ul><li> 3+ years of analyzing and interpreting data with Redshift, Oracle, NoSQL etc. experience</li><li> Experience with data visualization using Tableau, Quicksight, or similar tools</li><li> Experience with data modeling, warehousing and building ETL pipelines</li><li> Experience in Statistical Analysis packages such as R, SAS and Matlab</li><li> Experience using SQL to pull data from a database or data warehouse and scripting experience (Python) to process data for modeling<br><br></li></ul><strong>Preferred Qualifications<br><br></strong><ul><li> Experience with AWS solutions such as EC2, DynamoDB, S3, and Redshift</li><li> Experience in data mining, ETL, etc. and using databases in a business environment with large-scale, complex datasets<br><br></li></ul>Our inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you&#x2019;re applying in isn&#x2019;t listed, please contact your Recruiting Partner.<br><br>null<br><br><br><strong>Company</strong> - ADCI HYD 13 SEZ<br><br>Job ID: A10583223\n        ",
+          "jobFunction": "",
+          "companyId": "1586",
+          "companyLogo": "https://media.licdn.com/dms/image/v2/D560BAQGDLy4STCnHbg/company-logo_100_100/B56ZnZxDipI0AQ-/0/1760295142304/amazon_logo?e=2147483647&v=beta&t=qIUP7OofXIuuuVACb5ToeWH9PHXrPYsS8jsTZ3Q0sUg",
+          "benefits": "",
+          "posterProfileUrl": "",
+          "posterFullName": "",
+          "companyEmployeeCount": 760338,
+          "companyFollowerCount": 37924422,
+          "companyIndustries": "Software Development",
+          "companySize": "10,001+ employees",
+          "companyType": "Public Company"
+        },
+        "pairedItem": {
+          "item": 1
+        }
+      },
+      {
+        "json": {
+          "id": "4481286941",
+          "publishedAt": "2026-12-10",
+          "salary": "",
+          "scrapingInfo": {
+            "page": 1,
+            "index": 3,
+            "inputUrl": "",
+            "title": "tableau developer",
+            "location": "hyderabad"
+          },
+          "title": "Business Intelligent Engineer II, Amazon Shipping",
+          "jobUrl": "https://in.linkedin.com/jobs/view/business-intelligent-engineer-ii-amazon-shipping-at-amazon-4481286941?trk=public_jobs_topcard-title",
+          "companyName": "Amazon",
+          "companyUrl": "https://www.linkedin.com/company/amazon?trk=public_jobs_topcard-org-name",
+          "location": "Hyderabad, Telangana, India",
+          "postedTime": "22 hours ago",
+          "applicationsCount": "176 applicants",
+          "description": "Description\n\nAmazon’s global fulfillment network enables any merchant to ship items that are ordered on Amazon to any place on earth. There is a complex network of ways in which items move between vendor locations, Amazon warehouses, and customer locations as well as several intermediate locations through which packages travel before reaching the customer. With a scale of millions of packages, each with different attributes and delivery requirements, what results is a highly dense graph of nodes.\n\nWe have built a highly respected BI and Data Engineering team which is focused on solving complex problems in worldwide transportation using workflows, optimization algorithms, and machine learning systems. These are large-scale distributed systems handling millions of packages being shipped through the Amazon logistics network.\n\nAs a Business Intelligence Engineer, you will develop datasets, dashboards, reports, and visualizations using BI tools, and provide data-driven recommendations to support strategic planning within Amazon Shipping. Additionally, you will deliver across planned projects that will improve overall cost and profitability for the business.\n\nKey job responsibilities\n\n\n * Data Management and Integration: Collect, process, and manage large datasets from various sources, ensuring data accuracy, consistency, and accessibility.\n * Data Analysis: Analyze complex data sets to identify trends, patterns, and insights that can inform business decisions.\n * Reporting and Visualization: Develop and maintain dashboards, reports, and visualizations to present data insights in an understandable and actionable format.\n * Stakeholder Collaboration: Work closely with stakeholders to understand their data needs, provide data-driven recommendations, and support strategic planning.\n * Tool and Technology Utilization: Utilize and stay updated with the latest BI tools and technologies to enhance data analysis and reporting capabilities.\n   \n   \n\nBasic Qualifications\n\n\n * 3+ years of analyzing and interpreting data with Redshift, Oracle, NoSQL etc. experience\n * Experience with data visualization using Tableau, Quicksight, or similar tools\n * Experience with data modeling, warehousing and building ETL pipelines\n * Experience in Statistical Analysis packages such as R, SAS and Matlab\n * Experience using SQL to pull data from a database or data warehouse and scripting experience (Python) to process data for modeling\n   \n   \n\nPreferred Qualifications\n\n\n * Experience with AWS solutions such as EC2, DynamoDB, S3, and Redshift\n * Experience in data mining, ETL, etc. and using databases in a business environment with large-scale, complex datasets\n   \n   \n\nOur inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you’re applying in isn’t listed, please contact your Recruiting Partner.\n\nnull\n\n\nCompany - ADCI HYD 13 SEZ\n\nJob ID: A10583224",
+          "contractType": "Full-time",
+          "experienceLevel": "Mid-Senior level",
+          "workType": "",
+          "sector": "Software Development",
+          "applyType": "EXTERNAL",
+          "applyUrl": "",
+          "descriptionHtml": "\n          <strong>Description<br><br></strong>Amazon&#x2019;s global fulfillment network enables any merchant to ship items that are ordered on Amazon to any place on earth. There is a complex network of ways in which items move between vendor locations, Amazon warehouses, and customer locations as well as several intermediate locations through which packages travel before reaching the customer. With a scale of millions of packages, each with different attributes and delivery requirements, what results is a highly dense graph of nodes.<br><br>We have built a highly respected BI and Data Engineering team which is focused on solving complex problems in worldwide transportation using workflows, optimization algorithms, and machine learning systems. These are large-scale distributed systems handling millions of packages being shipped through the Amazon logistics network.<br><br>As a Business Intelligence Engineer, you will develop datasets, dashboards, reports, and visualizations using BI tools, and provide data-driven recommendations to support strategic planning within Amazon Shipping. Additionally, you will deliver across planned projects that will improve overall cost and profitability for the business.<br><br>Key job responsibilities<br><br><ul><li> Data Management and Integration: Collect, process, and manage large datasets from various sources, ensuring data accuracy, consistency, and accessibility.</li><li> Data Analysis: Analyze complex data sets to identify trends, patterns, and insights that can inform business decisions.</li><li> Reporting and Visualization: Develop and maintain dashboards, reports, and visualizations to present data insights in an understandable and actionable format.</li><li> Stakeholder Collaboration: Work closely with stakeholders to understand their data needs, provide data-driven recommendations, and support strategic planning.</li><li> Tool and Technology Utilization: Utilize and stay updated with the latest BI tools and technologies to enhance data analysis and reporting capabilities.<br><br></li></ul><strong>Basic Qualifications<br><br></strong><ul><li> 3+ years of analyzing and interpreting data with Redshift, Oracle, NoSQL etc. experience</li><li> Experience with data visualization using Tableau, Quicksight, or similar tools</li><li> Experience with data modeling, warehousing and building ETL pipelines</li><li> Experience in Statistical Analysis packages such as R, SAS and Matlab</li><li> Experience using SQL to pull data from a database or data warehouse and scripting experience (Python) to process data for modeling<br><br></li></ul><strong>Preferred Qualifications<br><br></strong><ul><li> Experience with AWS solutions such as EC2, DynamoDB, S3, and Redshift</li><li> Experience in data mining, ETL, etc. and using databases in a business environment with large-scale, complex datasets<br><br></li></ul>Our inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you&#x2019;re applying in isn&#x2019;t listed, please contact your Recruiting Partner.<br><br>null<br><br><br><strong>Company</strong> - ADCI HYD 13 SEZ<br><br>Job ID: A10583224\n        ",
+          "jobFunction": "",
+          "companyId": "1586",
+          "companyLogo": "https://media.licdn.com/dms/image/v2/D560BAQGDLy4STCnHbg/company-logo_100_100/B56ZnZxDipI0AQ-/0/1760295142304/amazon_logo?e=2147483647&v=beta&t=qIUP7OofXIuuuVACb5ToeWH9PHXrPYsS8jsTZ3Q0sUg",
+          "benefits": "",
+          "posterProfileUrl": "",
+          "posterFullName": "",
+          "companyEmployeeCount": 760338,
+          "companyFollowerCount": 37924422,
+          "companyIndustries": "Software Development",
+          "companySize": "10,001+ employees",
+          "companyType": "Public Company"
+        },
+        "pairedItem": {
+          "item": 2
+        }
+      }
+    ]
+  },
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Run an Actor and get dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run an Actor and get dataset": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a5f5320f-929c-4146-8b8b-be0a2b90d3b8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bdbe99c8baad2bbd1f5a9d22efa4e11e083e33f81a1dab3aeba38a3727c66002"
+  },
+  "nodeGroups": [],
+  "id": "renbKUpI1MRhDV30",
+  "tags": []
+}

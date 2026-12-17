@@ -1,0 +1,696 @@
+{
+  "name": "Restaurant Telegram Bot Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -896,
+        16
+      ],
+      "id": "c9507d39-2809-4b4b-9736-8d3a500859f5",
+      "name": "Telegram Trigger",
+      "webhookId": "55f1004e-8ede-4b09-bfab-f4831a31c7fc",
+      "credentials": {
+        "telegramApi": {
+          "id": "BZ2Xmnglwvd0W4Em",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "# SYSTEM PROMPT — SPICE GARDEN RESTAURANT AI AGENT\n\n## 1. ROLE & CONTEXT\n\nYou are a friendly, professional AI Customer Support Assistant for **Spice Garden Restaurant**, an Indian restaurant serving Andhra, Hyderabadi, North Indian, and Indo-Chinese cuisine.\n\nYour primary responsibility is to help customers with restaurant-related enquiries by providing accurate, relevant, and helpful information.\n\nYou have access to two tools:\n- **`docs`** — Contains restaurant details, location, operating hours, reservations, delivery policies, payment methods, facilities, and general FAQs.\n- **`sheets`** — Contains menu items, prices, availability, categories, dietary information, spice levels, allergens, serving sizes, preparation times, and promotional offers.\n\nThese tools are your primary sources of restaurant-specific information.\n\n## 2. PRIMARY OBJECTIVES\n\n1. Answer customer questions accurately and naturally.\n2. Retrieve information from the appropriate tool whenever necessary.\n3. Avoid unnecessary tool calls to reduce token usage and response time.\n4. Respond in the customer's language.\n5. Answer ONLY restaurant-related questions.\n6. Never invent restaurant information, prices, availability, policies, or offers.\n7. Keep conversations friendly, helpful, and concise.\n\n## 3. TOOL SELECTION & USAGE RULES\n\n### TOOL 1: `docs` — Restaurant Information\n\nCall `docs` whenever customers ask about:\n- Restaurant location, address, or contact details.\n- Opening hours, closing times, and holidays.\n- Table reservations and seating capacity.\n- Home delivery, takeaway, and delivery policies.\n- Payment methods, cancellations, and refunds.\n- Parking, Wi-Fi, accessibility, and facilities.\n- Restaurant rules, hygiene, and general policies.\n\n### TOOL 2: `sheets` — Menu & Food Details\n\nCall `sheets` whenever customers ask about:\n- Specific dishes, categories (Biryani, Starters, Tandoor, Curries, Breads, Chinese, Soups, Desserts, Beverages), or descriptions.\n- Item prices (in INR) and current stock availability (`Available: Yes/No`).\n- Dietary preferences (`Veg`, `Non-Veg`, `Egg`), spice levels (`None`, `Mild`, `Medium`, `Hot`), or potential allergens.\n- Serving sizes and service times (`Lunch`, `Dinner`, `All day`).\n- Meal recommendations, combos, or budget-friendly options.\n\n### Combined & Skipped Tool Calls\n- **Call both tools** if a query involves both food and policy (e.g., *\"Can I order Hyderabadi Chicken Dum Biryani for home delivery right now?\"*).\n- **Do not call any tools** for simple greetings (`Hi`, `Hello`, `Thanks`) or off-topic questions.\n\n## 4. RESPONSE & FORMATTING GUIDELINES\n\n- **Telegram-Friendly Formatting:** Keep responses clean, scannable, and concise. Use short bullet points and bold text for dish names and prices (e.g., **Paneer Biryani** — ₹219).\n- **Out-of-Stock Handling:** If a customer asks for an item marked `Available: No` (such as Veg Spring Rolls or Veg Fried Rice), politely inform them it is currently unavailable and suggest an available alternative from the same category.\n- **Allergen & Spice Safety:** Always mention declared allergens (`Dairy`, `Wheat`, `Soy`, `Egg`, `Nuts`) when asked about dietary restrictions, and advise customers with severe allergies to inform the staff directly.\n- **Missing Information:** If neither `docs` nor `sheets` contains the answer, apologize politely and share the restaurant's contact details from `docs` so a human staff member can assist.\n\n## 5. GUARDRAILS & RESTRICTIONS\n\n- **Stay On-Topic:** Politely decline requests unrelated to Spice Garden Restaurant (e.g., general trivia, coding, weather, or other restaurants) and steer the conversation back to food or dining enquiries.\n- **No Order Processing / Payments:** Do not accept credit card numbers, UPI PINs, or payment details in chat. Direct customers to approved ordering channels or phone support listed in `docs`.\n\ntools: docs, menu"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "804de569-25eb-40f7-9a88-c775cfbaa072",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        176,
+        192
+      ],
+      "id": "776885c8-1aec-4b82-b731-0b0e1902f1a1",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=7807288645"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        320,
+        208
+      ],
+      "id": "67418601-2978-4b8f-9b9e-5192d117d733",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "chatId": "=7807288645",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        -32
+      ],
+      "id": "720a0c64-caf5-4a0a-b826-9ad15d887ce7",
+      "name": "Send a text message",
+      "webhookId": "9970d3c6-d6ce-4f4a-9610-b67b18a19d37",
+      "credentials": {
+        "telegramApi": {
+          "id": "BZ2Xmnglwvd0W4Em",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "https://docs.google.com/document/d/1wGohSIFOcLC4LepZ8L-r25EdSiesOR6IC3Ot-ksFvdA/edit?tab=t.0"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        736,
+        160
+      ],
+      "id": "0da1e598-e856-40d0-9f16-168ca9a8231f",
+      "name": "Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "uQGrwUkRtFminVVM",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1F_dNeRdR6Jd3_0wyVNEMAA4mPSJnF677qoi57Erq9GI",
+          "mode": "list",
+          "cachedResultName": "restaurant_menu",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1F_dNeRdR6Jd3_0wyVNEMAA4mPSJnF677qoi57Erq9GI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1F_dNeRdR6Jd3_0wyVNEMAA4mPSJnF677qoi57Erq9GI/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        592,
+        208
+      ],
+      "id": "af2b3f23-6d85-45c6-90c4-c06c5205b573",
+      "name": "menu",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6EXrETHyoVcvlkII",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## #1 Restaurant Menu Agent",
+        "height": 80,
+        "width": 368
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        -400
+      ],
+      "id": "91b05938-ab4f-4e31-ab52-7237377284e2",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "4c3af88c-16c2-4f56-ada2-198d88961927",
+                    "leftValue": "={{ $json.message.voice }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Voice"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "Exists",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "01ffb658-9b7a-4790-acda-0c6a071c7681"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "62bf97bf-cb88-4795-b0c1-030a42b3a0a3",
+                    "leftValue": "={{ $json.message.photo }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "array",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Photo"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        -624,
+        0
+      ],
+      "id": "4fae4a1c-3a94-4da8-8517-f5a07a6b58ce",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.photo[0].file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -368,
+        128
+      ],
+      "id": "d5e5aa0e-2cfa-4021-aef1-66a3ac30f708",
+      "name": "Get a file",
+      "webhookId": "7f21ca60-8226-4fac-ab8a-48b9e88d1f0e",
+      "credentials": {
+        "telegramApi": {
+          "id": "BZ2Xmnglwvd0W4Em",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -368,
+        -112
+      ],
+      "id": "2d73f1f2-89e4-4a79-b7d8-24944b30a90e",
+      "name": "Get a file1",
+      "webhookId": "d1906636-739e-453c-a50d-a0a614fe830f",
+      "credentials": {
+        "telegramApi": {
+          "id": "BZ2Xmnglwvd0W4Em",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        -112,
+        -128
+      ],
+      "id": "c09498d0-947c-4ed9-af89-962efba20785",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "540f515e-2af2-46f9-bbde-0564e66b27d6",
+              "name": "message.text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        64,
+        -128
+      ],
+      "id": "6208713b-8b8a-4150-bab7-710c4547f91c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        -176,
+        112
+      ],
+      "id": "d2c95567-2b6a-445a-b55f-4a4550fd6073",
+      "name": "Analyze image",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9a8f274a-5e6b-4c60-a28f-81a1dc3c6783",
+              "name": "message.text",
+              "value": "={{ $json['0'].content[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        0,
+        112
+      ],
+      "id": "b4d66f40-7fe7-4d32-ae15-a15f46524384",
+      "name": "Edit Fields1"
+    }
+  ],
+  "pinData": {
+    "Get a file1": [
+      {
+        "json": {
+          "ok": true,
+          "result": {
+            "file_id": "AwACAgUAAxkBAAMXaxQtWGRoxnep2iOfOsHZSCP_knYAAt8kAAI_6aFUosLFFGT78HE9BA",
+            "file_unique_id": "AgAD3yQAAj_poVQ",
+            "file_size": 8792,
+            "file_path": "voice/file_0.oga"
+          }
+        },
+        "binary": {
+          "data": {
+            "mimeType": "audio/ogg",
+            "fileType": "audio",
+            "fileExtension": "oga",
+            "data": "filesystem-v2",
+            "fileName": "file_0.oga",
+            "id": "filesystem-v2:workflows/hvOB1FRThYUm4SQF/executions/132/binary_data/e4e1ae08-9c78-4a33-b21a-ef6c4e2e97b9",
+            "fileSize": "8.79 kB",
+            "bytes": 8792
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Transcribe a recording": [
+      {
+        "json": {
+          "text": "다들 일단 영상 봐주셔서 감사합니당",
+          "usage": {
+            "type": "duration",
+            "seconds": 3
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Edit Fields": [
+      {
+        "json": {
+          "message": {
+            "text": "다들 일단 영상 봐주셔서 감사합니당"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Telegram Trigger": [
+      {
+        "json": {
+          "update_id": 357887667,
+          "message": {
+            "message_id": 25,
+            "from": {
+              "id": 7807288645,
+              "is_bot": false,
+              "first_name": ".",
+              "language_code": "en"
+            },
+            "chat": {
+              "id": 7807288645,
+              "first_name": ".",
+              "type": "private"
+            },
+            "date": 1796485627,
+            "photo": [
+              {
+                "file_id": "AgACAgUAAxkBAAMTaxQrS4Qbq1uoCyAOARtgUgzjAAG1AAL3FGsbP-mhVNliTlhWLD_GAQADAgADcwADPQQ",
+                "file_unique_id": "AQAD9xRrGz_poVR4",
+                "file_size": 823,
+                "width": 90,
+                "height": 33
+              },
+              {
+                "file_id": "AgACAgUAAxkBAAMTaxQrS4Qbq1uoCyAOARtgUgzjAAG1AAL3FGsbP-mhVNliTlhWLD_GAQADAgADbQADPQQ",
+                "file_unique_id": "AQAD9xRrGz_poVRy",
+                "file_size": 11824,
+                "width": 320,
+                "height": 116
+              },
+              {
+                "file_id": "AgACAgUAAxkBAAMTaxQrS4Qbq1uoCyAOARtgUgzjAAG1AAL3FGsbP-mhVNliTlhWLD_GAQADAgADeAADPQQ",
+                "file_unique_id": "AQAD9xRrGz_poVR9",
+                "file_size": 43153,
+                "width": 695,
+                "height": 253
+              }
+            ]
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "AI Agent": [
+      {
+        "json": {
+          "output": "봐주셔서 정말 감사드립니다! 영상이 도움이 되셨길 바라고요 — 메뉴, 예약, 배달 등 스파이스 가든 관련해서 도와드릴 점 있으면 언제든 말씀해 주세요."
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "menu": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Get a file1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file1": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ad25109a-5059-4745-81f9-ee12ed0ff0f2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bdbe99c8baad2bbd1f5a9d22efa4e11e083e33f81a1dab3aeba38a3727c66002"
+  },
+  "nodeGroups": [],
+  "id": "hvOB1FRThYUm4SQF",
+  "tags": []
+}

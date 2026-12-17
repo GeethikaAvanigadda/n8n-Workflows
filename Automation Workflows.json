@@ -1,0 +1,942 @@
+{
+  "name": "Automation Workflows",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Real Estate form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Interested In",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Yes"
+                  },
+                  {
+                    "option": "No"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        544,
+        0
+      ],
+      "id": "3c5ce8cf-68b4-4e30-8d46-f1ce9727c323",
+      "name": "On form submission",
+      "webhookId": "397933bb-b875-48a2-b48e-aa090740b48d",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1QF7AM9WuwDfEPk0rkiykL_0gg4KOPnxaMusA2hlHbF8",
+          "mode": "list",
+          "cachedResultName": "#Automation1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QF7AM9WuwDfEPk0rkiykL_0gg4KOPnxaMusA2hlHbF8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QF7AM9WuwDfEPk0rkiykL_0gg4KOPnxaMusA2hlHbF8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.body.full_name }}",
+            "email": "={{ $json.body.email }}",
+            "interested in": "={{ $json.body.interested_in }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "interested in",
+              "displayName": "interested in",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        -96
+      ],
+      "id": "f64e29f9-602f-4b0b-b884-a30b221a7dec",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6EXrETHyoVcvlkII",
+          "name": "Google Sheets account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.body.email }}",
+        "subject": "Successfully Submitted",
+        "emailType": "text",
+        "message": "your form has been submitted",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        176,
+        112
+      ],
+      "id": "183f9010-aac1-4320-b7e0-513e9e61bb4b",
+      "name": "Send a message",
+      "webhookId": "1d0924f4-d7fb-4502-9b1c-99c66a3aee15",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0QRImOmROydBiX1N",
+          "name": "Gmail account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lovable-automation2",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -48,
+        32
+      ],
+      "id": "722b409a-a4ba-49c6-a1b6-1b6e4dccd37b",
+      "name": "Webhook",
+      "webhookId": "ab2a46b2-e241-48ab-9138-b6cbc2dc91f7",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## #1, #2  On Form , Lovable  form submission",
+        "height": 80,
+        "width": 512
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -224
+      ],
+      "id": "18a687b8-f85f-4004-b400-ce380c53a2a3",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## #3 Birthday wish automation",
+        "height": 80,
+        "width": 368
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        336
+      ],
+      "id": "7920b5ec-ab48-4969-94aa-cc4e8b527efb",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1USiivoxcN4rZPYNuqp6H2_711L-YoQR555Q1OnML41U",
+          "mode": "list",
+          "cachedResultName": "#3 Birthday wish automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1USiivoxcN4rZPYNuqp6H2_711L-YoQR555Q1OnML41U/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1USiivoxcN4rZPYNuqp6H2_711L-YoQR555Q1OnML41U/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        480
+      ],
+      "id": "417a351b-ca8c-4b3b-aaf8-ab9640b40969",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6EXrETHyoVcvlkII",
+          "name": "Google Sheets account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 1,
+              "triggerAtMinute": 5
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        48,
+        480
+      ],
+      "id": "6a033f24-ae39-44e7-b9cd-697082dc9735",
+      "name": "Schedule Trigger",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "37f2de77-b33b-462e-8bb4-56b007d0a32b",
+              "leftValue": "={{ $json['Date of Birth'].toDateTime().format('MM-dd') }}",
+              "rightValue": "={{ $now.format('MM-dd') }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        464,
+        480
+      ],
+      "id": "13b7fdf8-c585-486c-897a-78f00585e5a2",
+      "name": "If",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "Happy Birthday",
+        "message": "=<!DOCTYPE html> <html lang=\"en\"> <head>   <meta charset=\"UTF-8\">   <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">   <title>Happy Birthday!</title> </head> <body style=\"margin: 0; padding: 0; background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;\">   <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"background-color: #f4f6f9; padding: 40px 15px;\">     <tr>       <td align=\"center\">         <!-- Main Card -->         <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"max-width: 560px; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);\">                      <!-- Top Banner -->           <tr>             <td align=\"center\" style=\"background: linear-gradient(135deg, #4f46e5, #7c3aed); background-color: #4f46e5; padding: 40px 20px;\">               <div style=\"font-size: 48px; line-height: 1; margin-bottom: 12px;\">🎂</div>               <h1 style=\"margin: 0; color: #ffffff; font-size: 28px; font-weight: 700; letter-spacing: -0.5px;\">                 Happy Birthday, {{$json.Name}}!               </h1>             </td>           </tr>            <!-- Body Content -->           <tr>             <td style=\"padding: 36px 32px; color: #334155; font-size: 16px; line-height: 1.6; text-align: center;\">               <p style=\"margin: 0 0 16px 0; font-size: 18px; color: #0f172a; font-weight: 600;\">                 Wishing you a fantastic year ahead! 🎉               </p>               <p style=\"margin: 0 0 24px 0;\">                 Today is all about celebrating you. We hope your special day is filled with happiness, laughter, and great memories with the people who matter most.               </p>                <!-- Optional Promo / Gift Box (Remove if not needed) -->               <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"background-color: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; margin-bottom: 24px;\">                 <tr>                   <td style=\"padding: 18px; text-align: center;\">                     <p style=\"margin: 0 0 6px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #64748b; font-weight: 600;\">                       A Little Birthday Treat                     </p>                     <p style=\"margin: 0; font-size: 16px; color: #4f46e5; font-weight: 700;\">                       Use code <span style=\"background-color: #eef2ff; padding: 3px 8px; border-radius: 4px;\">BDAY20</span> for 20% off your next visit!                     </p>                   </td>                 </tr>               </table>                <p style=\"margin: 0; color: #475569;\">                 Warmest wishes,<br>                 <strong style=\"color: #0f172a;\">Your Team Name</strong>               </p>             </td>           </tr>            <!-- Footer -->           <tr>             <td style=\"background-color: #f8fafc; padding: 18px 24px; text-align: center; border-top: 1px solid #e2e8f0;\">               <p style=\"margin: 0; font-size: 12px; color: #94a3b8;\">                 You received this email because you shared your birthday with us.               </p>             </td>           </tr>          </table>       </td>     </tr>   </table> </body> </html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        384
+      ],
+      "id": "97136e0d-0b66-4605-b217-cc1b79bb5f8a",
+      "name": "Send a message1",
+      "webhookId": "6597554c-ee1e-4994-a95b-cdea7cba9b27",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0QRImOmROydBiX1N",
+          "name": "Gmail account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## #4 Customer Feedback collector",
+        "height": 80,
+        "width": 400
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        736
+      ],
+      "id": "7b1e9512-6e1b-4704-8c90-9efc931abaee",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "formTitle": "Real Estate form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Rating",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "1"
+                  },
+                  {
+                    "option": "2"
+                  },
+                  {
+                    "option": "3"
+                  },
+                  {
+                    "option": "4"
+                  },
+                  {
+                    "option": "5"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -48,
+        896
+      ],
+      "id": "f87e4c01-4bdd-4fc1-9e86-bd71b73187bb",
+      "name": "On form submission1",
+      "webhookId": "b4caa650-0f0f-4123-bf70-b5b8eb36febd",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.Rating }}",
+                    "rightValue": 1,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "id": "55c60ae8-2763-4f6a-ac9b-71a828259f4c"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "7dec77db-d430-48a0-8c46-f3b81104b475",
+                    "leftValue": "={{ $json.Rating }}",
+                    "rightValue": 2,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "aef2fe72-1a90-49d8-b8a0-de2442ac88eb",
+                    "leftValue": "={{ $json.Rating }}",
+                    "rightValue": 3,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "e86ee96c-daec-4416-88b3-ae4731d0c247",
+                    "leftValue": "={{ $json.Rating }}",
+                    "rightValue": 4,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "622ee2f4-d1da-4d43-a34a-66f1d46986eb",
+                    "leftValue": "={{ $json.Rating }}",
+                    "rightValue": 5,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        176,
+        896
+      ],
+      "id": "c332f557-22d4-4923-9d56-190b6fe07e39",
+      "name": "Switch",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "Thanks for Feedback",
+        "emailType": "text",
+        "message": "Please tell your problem",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        944
+      ],
+      "id": "5ee7a798-c638-45d0-8641-f6beee84c352",
+      "name": "Send a message2",
+      "webhookId": "6be16359-a378-4173-ae7d-7ccac11dfb50",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0QRImOmROydBiX1N",
+          "name": "Gmail account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## #5 Linkedin Post Automation",
+        "height": 80,
+        "width": 400
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        1248
+      ],
+      "id": "f515fc3c-c8b2-40f2-961d-9131ec36500d",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -128,
+        1440
+      ],
+      "id": "a55263e9-5d5e-4dd7-a6f1-194383bb421c",
+      "name": "Schedule Trigger1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        96,
+        1440
+      ],
+      "id": "826d009a-736c-4964-b279-6ff77aaf0713",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6EXrETHyoVcvlkII",
+          "name": "Google Sheets account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        544,
+        1440
+      ],
+      "id": "e19c22a6-39a7-4e97-9c5f-3d97ead24a90",
+      "name": "Create a post",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        768,
+        1440
+      ],
+      "id": "e4102514-1f69-481a-9efb-ec7ad1da4613",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6EXrETHyoVcvlkII",
+          "name": "Google Sheets account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        320,
+        1440
+      ],
+      "id": "de3d67e7-6648-4400-8a0c-faa30481c1d5",
+      "name": "Limit",
+      "disabled": true
+    }
+  ],
+  "pinData": {
+    "On form submission": [
+      {
+        "json": {
+          "Name": "g",
+          "Email": "g@gmail.com",
+          "Interested In": "Yes",
+          "submittedAt": "2026-11-28T17:02:05.633+05:30",
+          "formMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "inti1.app.n8n.cloud",
+            "user-agent": "node",
+            "content-length": "147",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "accept-language": "*",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "34.78.143.0",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "BE",
+            "cf-ray": "a62798f02e048793-CDG",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "sec-fetch-mode": "cors",
+            "x-forwarded-for": "34.78.143.0, 104.23.227.30",
+            "x-forwarded-host": "inti1.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-56-67b77c7d6d-glksm",
+            "x-is-trusted": "yes",
+            "x-real-ip": "34.78.143.0"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "full_name": "Webhook Test",
+            "email": "test@example.com",
+            "phone": "",
+            "interested_in": "Renting",
+            "message": "",
+            "submitted_at": "2026-11-30T05:54:25.854Z"
+          },
+          "webhookUrl": "https://inti1.app.n8n.cloud/webhook/lovable-automation2",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Get row(s) in sheet": [
+      {
+        "json": {
+          "row_number": 2,
+          "Name": "Aarav Sharma",
+          "Email": "aarav.sharma@example.com",
+          "Date of Birth": "2026-11-30"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "row_number": 3,
+          "Name": "Priya Nair",
+          "Email": "priya.nair@example.com",
+          "Date of Birth": "1998-03-14"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "row_number": 4,
+          "Name": "Rohan Verma",
+          "Email": "rohan.verma@example.com",
+          "Date of Birth": "1991-07-22"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "row_number": 5,
+          "Name": "Ananya Reddy",
+          "Email": "ananya.reddy@example.com",
+          "Date of Birth": "1996-12-05"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "row_number": 6,
+          "Name": "Vikram Patel",
+          "Email": "vikram.patel@example.com",
+          "Date of Birth": "1989-08-19"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Schedule Trigger": [
+      {
+        "json": {
+          "timestamp": "2026-11-30T12:12:31.206+05:30",
+          "Readable date": "November 30th 2026, 12:12:31 pm",
+          "Readable time": "12:12:31 pm",
+          "Day of week": "Monday",
+          "Year": "2026",
+          "Month": "November",
+          "Day of month": "30",
+          "Hour": "12",
+          "Minute": "12",
+          "Second": "31",
+          "Timezone": "Asia/Calcutta (UTC+05:30)"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "On form submission1": [
+      {
+        "json": {
+          "Name": "g",
+          "Email": "geethik3@gmail.com",
+          "Rating": "3",
+          "submittedAt": "2026-11-30T12:38:31.490+05:30",
+          "formMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "On form submission": {
+      "main": [
+        []
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [],
+        [],
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a post": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "07f2bec8-0e0f-43b2-ae71-22ecef7b21ab",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bdbe99c8baad2bbd1f5a9d22efa4e11e083e33f81a1dab3aeba38a3727c66002"
+  },
+  "nodeGroups": [],
+  "id": "74L7nc0gs8Ho3Vyw",
+  "tags": []
+}
